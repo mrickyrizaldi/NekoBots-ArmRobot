@@ -39,9 +39,9 @@ DEKLARASI SERVO
 =========================================================
 */
 
-Servo servo_z_axis;      // Base (Z)
-Servo servo_y_axis;      // Shoulder (Y)
-Servo servo_x_axis;      // Elbow (X)
+Servo servo_base;        // Base (Z)
+Servo servo_shoulder;    // Shoulder (Y)
+Servo servo_elbow;       // Elbow (X)
 Servo servo_clamp;       // Gripper
 
 
@@ -57,10 +57,10 @@ Kalian dapat menyesuaikannya sesuai hasil
 kalibrasi robot masing-masing.
 */
 
-int z_axis_degree = 82;
-int y_axis_degree = 75;
-int x_axis_degree = 55;
-int clamp_degree = 75;
+int base_degree     = 95;
+int shoulder_degree = 115;
+int elbow_degree    = 70;
+int clamp_degree    = 75;
 
 
 /*
@@ -81,10 +81,16 @@ void setup()
     Serial.begin(9600);
 
     // Menghubungkan servo ke pin Arduino
-    servo_z_axis.attach(11);     // Base
-    servo_y_axis.attach(5);      // Shoulder
-    servo_x_axis.attach(9);      // Elbow
-    servo_clamp.attach(10);      // Gripper
+    servo_base.attach(10);        // Base
+    servo_shoulder.attach(5);     // Shoulder
+    servo_elbow.attach(11);        // Elbow
+    servo_clamp.attach(9);       // Gripper
+
+    // Posisikan ke sudut awal kalibrasi sebelum masuk loop
+    servo_base.write(base_degree);
+    servo_shoulder.write(shoulder_degree);
+    servo_elbow.write(elbow_degree);
+    servo_clamp.write(clamp_degree);
 }
 
 
@@ -110,11 +116,11 @@ void loop()
 
     if (right_joystick_y_value < 340)
     {
-        z_axis_degree += 5;
+        base_degree += 5;
     }
     else if (right_joystick_y_value > 680)
     {
-        z_axis_degree -= 5;
+        base_degree -= 5;
     }
 
 
@@ -125,35 +131,34 @@ void loop()
 
     Hapus komentar ini untuk mengaktifkan
     kontrol Shoulder.
-
-    if (left_joystick_y_value < 340)
-    {
-        y_axis_degree -= 5;
-    }
-    else if (left_joystick_y_value > 680)
-    {
-        y_axis_degree += 5;
-    }
     */
-
+    if (right_joystick_x_value < 340)
+    {
+        shoulder_degree += 5;
+    }
+    else if (right_joystick_x_value > 680)
+    {
+        shoulder_degree -= 5;
+    }
+    
 
     /*
     =====================================================
     ELBOW (X AXIS)
     =====================================================
-
+    
     Hapus komentar ini untuk mengaktifkan
     kontrol Elbow.
-
-    if (right_joystick_x_value < 340)
-    {
-        x_axis_degree += 5;
-    }
-    else if (right_joystick_x_value > 680)
-    {
-        x_axis_degree -= 5;
-    }
     */
+
+    if (left_joystick_y_value < 340)
+    {
+        elbow_degree -= 5;
+    }
+    else if (left_joystick_y_value > 680)
+    {
+        elbow_degree += 5;
+    }
 
 
     /*
@@ -163,6 +168,7 @@ void loop()
 
     Hapus komentar ini untuk mengaktifkan
     kontrol Gripper.
+    */
 
     if (left_joystick_x_value < 340)
     {
@@ -172,8 +178,6 @@ void loop()
     {
         clamp_degree -= 10;
     }
-    */
-
 
     /*
     =====================================================
@@ -189,13 +193,13 @@ void loop()
     proses perakitan.
     */
 
-    z_axis_degree = min(180, max(0, z_axis_degree));
+    base_degree     = min(180, max(0, base_degree));
 
-    y_axis_degree = min(130, max(25, y_axis_degree));
+    shoulder_degree = min(180, max(20, shoulder_degree));
 
-    x_axis_degree = min(135, max(20, x_axis_degree));
+    elbow_degree    = min(140, max(25, elbow_degree));
 
-    clamp_degree = min(130, max(31, clamp_degree));
+    clamp_degree    = min(130, max(30, clamp_degree));
 
 
     /*
@@ -205,13 +209,13 @@ void loop()
     */
 
     Serial.print("Base (Z) : ");
-    Serial.print(z_axis_degree);
+    Serial.print(base_degree);
 
     Serial.print(" | Shoulder (Y) : ");
-    Serial.print(y_axis_degree);
+    Serial.print(shoulder_degree);
 
     Serial.print(" | Elbow (X) : ");
-    Serial.print(x_axis_degree);
+    Serial.print(elbow_degree);
 
     Serial.print(" | Gripper : ");
     Serial.println(clamp_degree);
@@ -223,9 +227,9 @@ void loop()
     =====================================================
     */
 
-    servo_z_axis.write(z_axis_degree);
-    servo_y_axis.write(y_axis_degree);
-    servo_x_axis.write(x_axis_degree);
+    servo_base.write(base_degree);
+    servo_shoulder.write(shoulder_degree);
+    servo_elbow.write(elbow_degree);
     servo_clamp.write(clamp_degree);
 
     delay(20);

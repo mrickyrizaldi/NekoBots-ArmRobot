@@ -11,8 +11,8 @@ menggunakan Dual Joystick Controller.
 Urutan Servo:
 
 Z Axis = Base
-Y Axis = Shoulder
-X Axis = Elbow
+Y Axis = Elbow
+X Axis = Shoulder
 Clamp  = Gripper
 
 Saran Pembelajaran:
@@ -40,8 +40,8 @@ DEKLARASI SERVO
 */
 
 Servo servo_base;        // Base (Z)
-Servo servo_shoulder;    // Shoulder (Y)
-Servo servo_elbow;       // Elbow (X)
+Servo servo_elbow;       // Elbow (Y)
+Servo servo_shoulder;    // Shoulder (X)
 Servo servo_clamp;       // Gripper
 
 
@@ -50,16 +50,15 @@ Servo servo_clamp;       // Gripper
 POSISI AWAL SERVO
 =========================================================
 
-Nilai di bawah merupakan hasil kalibrasi
-Arm Robot milik saya.
-
-Kalian dapat menyesuaikannya sesuai hasil
-kalibrasi robot masing-masing.
+[BISA DIUBAH]
+Ubah angka derajat di bawah ini sesuai posisi awal
+(standby) hasil kalibrasi Arm Robot masing-masing.
+Rentang umum servo: 0 - 180 derajat.
 */
 
 int base_degree     = 95;
-int shoulder_degree = 115;
-int elbow_degree    = 70;
+int elbow_degree    = 115;
+int shoulder_degree = 70;
 int clamp_degree    = 75;
 
 
@@ -67,6 +66,10 @@ int clamp_degree    = 75;
 =========================================================
 PIN JOYSTICK
 =========================================================
+
+[BISA DIUBAH]
+Sesuaikan pin analog jika kabel joystick dipasang
+di pin selain A0 - A3.
 */
 
 #define left_joystick_x   A0
@@ -80,16 +83,16 @@ void setup()
     // Memulai komunikasi serial
     Serial.begin(9600);
 
-    // Menghubungkan servo ke pin Arduino
+    // [BISA DIUBAH] Sesuaikan angka pin dengan kabel sinyal servo di Arduino
     servo_base.attach(10);        // Base
-    servo_shoulder.attach(5);     // Shoulder
-    servo_elbow.attach(11);        // Elbow
-    servo_clamp.attach(9);       // Gripper
+    servo_elbow.attach(5);        // Elbow
+    servo_shoulder.attach(11);    // Shoulder
+    servo_clamp.attach(9);        // Gripper
 
     // Posisikan ke sudut awal kalibrasi sebelum masuk loop
     servo_base.write(base_degree);
-    servo_shoulder.write(shoulder_degree);
     servo_elbow.write(elbow_degree);
+    servo_shoulder.write(shoulder_degree);
     servo_clamp.write(clamp_degree);
 }
 
@@ -100,6 +103,8 @@ void loop()
     =====================================================
     MEMBACA NILAI JOYSTICK
     =====================================================
+    Nilai analog joystick berada di rentang 0 - 1023
+    (posisi tengah normal sekitar ~512).
     */
 
     int left_joystick_x_value  = analogRead(left_joystick_x);
@@ -112,6 +117,15 @@ void loop()
     =====================================================
     BASE (Z AXIS)
     =====================================================
+
+    [BISA DIUBAH]
+    - Ambang joystick (340 & 680): Mengatur deadzone /
+      sensitivitas tengah joystick.
+    - Nilai += 5 / -= 5: Mengatur kecepatan gerak servo
+      (angka lebih besar = lebih cepat, lebih kecil = lebih halus).
+    - Tukar tanda (+) dan (-) jika arah putar terbalik.
+    - Ganti right_joystick_y_value jika ingin memindahkan
+      kendali ke stik/sumbu joystick lain.
     */
 
     if (right_joystick_y_value < 340)
@@ -126,38 +140,43 @@ void loop()
 
     /*
     =====================================================
-    SHOULDER (Y AXIS)
+    ELBOW (Y AXIS)
     =====================================================
 
-    Hapus komentar ini untuk mengaktifkan
-    kontrol Shoulder.
+    [BISA DIUBAH]
+    - Nilai += 5 / -= 5 untuk kecepatan gerak Elbow.
+    - Tukar tanda (+) dan (-) jika arah gerak terbalik.
+    - Ganti right_joystick_x_value jika ingin pindah joystick.
     */
+
     if (right_joystick_x_value < 340)
     {
-        shoulder_degree += 5;
+        elbow_degree += 5;
     }
     else if (right_joystick_x_value > 680)
     {
-        shoulder_degree -= 5;
+        elbow_degree -= 5;
     }
-    
+
 
     /*
     =====================================================
-    ELBOW (X AXIS)
+    SHOULDER (X AXIS)
     =====================================================
-    
-    Hapus komentar ini untuk mengaktifkan
-    kontrol Elbow.
+
+    [BISA DIUBAH]
+    - Nilai -= 5 / += 5 untuk kecepatan gerak Shoulder.
+    - Tukar tanda (-) dan (+) jika arah gerak terbalik.
+    - Ganti left_joystick_y_value jika ingin pindah joystick.
     */
 
     if (left_joystick_y_value < 340)
     {
-        elbow_degree -= 5;
+        shoulder_degree -= 5;
     }
     else if (left_joystick_y_value > 680)
     {
-        elbow_degree += 5;
+        shoulder_degree += 5;
     }
 
 
@@ -166,8 +185,11 @@ void loop()
     GRIPPER / CLAMP
     =====================================================
 
-    Hapus komentar ini untuk mengaktifkan
-    kontrol Gripper.
+    [BISA DIUBAH]
+    - Nilai += 10 / -= 10 untuk kecepatan buka-tutup capit
+      (dibuat lebih besar agar respons capit lebih cepat).
+    - Tukar tanda (+) dan (-) jika arah buka-tutup terbalik.
+    - Ganti left_joystick_x_value jika ingin pindah joystick.
     */
 
     if (left_joystick_x_value < 340)
@@ -179,25 +201,23 @@ void loop()
         clamp_degree -= 10;
     }
 
+
     /*
     =====================================================
     BATAS GERAK SERVO
     =====================================================
 
-    Nilai minimum dan maksimum di bawah merupakan
-    hasil kalibrasi Arm Robot milik saya.
-
-    Kalian dapat mengubahnya sesuai hasil kalibrasi
-    robot masing-masing apabila terdapat perbedaan
-    posisi servo, pemasangan horn, atau toleransi
-    proses perakitan.
+    [BISA DIUBAH]
+    Format: min(batas_maksimal, max(batas_minimal, variabel))
+    Ubah kedua angka tersebut sesuai batas aman mekanik
+    robot masing-masing agar servo tidak menabrak atau macet.
     */
 
     base_degree     = min(180, max(0, base_degree));
 
-    shoulder_degree = min(180, max(20, shoulder_degree));
+    elbow_degree    = min(180, max(20, elbow_degree));
 
-    elbow_degree    = min(140, max(25, elbow_degree));
+    shoulder_degree = min(140, max(25, shoulder_degree));
 
     clamp_degree    = min(130, max(30, clamp_degree));
 
@@ -211,11 +231,11 @@ void loop()
     Serial.print("Base (Z) : ");
     Serial.print(base_degree);
 
-    Serial.print(" | Shoulder (Y) : ");
-    Serial.print(shoulder_degree);
-
-    Serial.print(" | Elbow (X) : ");
+    Serial.print(" | Elbow (Y) : ");
     Serial.print(elbow_degree);
+
+    Serial.print(" | Shoulder (X) : ");
+    Serial.print(shoulder_degree);
 
     Serial.print(" | Gripper : ");
     Serial.println(clamp_degree);
@@ -228,9 +248,11 @@ void loop()
     */
 
     servo_base.write(base_degree);
-    servo_shoulder.write(shoulder_degree);
     servo_elbow.write(elbow_degree);
+    servo_shoulder.write(shoulder_degree);
     servo_clamp.write(clamp_degree);
 
+    // [BISA DIUBAH] Kecepatan pembaruan gerak (dalam milidetik).
+    // Semakin besar angka delay, semakin lambat/pelan gerak semua servo.
     delay(20);
 }
